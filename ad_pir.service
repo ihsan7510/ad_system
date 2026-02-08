@@ -1,0 +1,13 @@
+[Unit]
+Description=Ad System PIR Sensor Service
+After=network.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/ad_system
+Environment="PATH=/home/pi/ad_system/venv/bin"
+ExecStart=/home/pi/ad_system/venv/bin/python pir_service.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

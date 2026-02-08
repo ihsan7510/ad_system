@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Digital Signage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: {
+                    {
+                    settings.primary_color
+                }
+            }
+
+            ;
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+    <nav class="navbar">
+        <div class="nav-brand">Admin Panel</div>
+        <div class="nav-links">
+            <a href="{{ url_for('player') }}" target="_blank" class="btn btn-sm btn-outline">View Player</a>
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-text">Logout</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Status Section -->
+        <section class="card status-card">
+            <div class="card-header">
+                <h2>System Status</h2>
+                <span class="status-indicator active" id="connectionStatus">Connected</span>
+            </div>
+            <div class="status-grid">
+
+                <div class="status-item">
+                    <span class="label">Active Ads</span>
+                    <span class="value">{{ ads|length }}</span>
+                </div>
+                <div class="status-item">
+                    <span class="label">Player State</span>
+                    <span class="value" id="playerState">Ready</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="grid-layout">
+            <!-- Media Management -->
+            <section class="card media-card">
+                <div class="card-header">
+                    <h2>Media Library</h2>
+                    <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                        + Upload New
+                    </button>
+                    <input type="file" id="fileInput" hidden accept="image/*,video/mp4,.pptx,.ppt">
+                </div>
+
+                <div class="ad-list" id="adList">
+                    {% for ad in ads %}
+                    <div class="ad-item" data-id="{{ ad.id }}">
+                        <div class="ad-preview">
+                            {% if ad.file_type == 'image' %}
+                            <div class="file-icon image-icon">IMG</div>
+                            {% elif ad.file_type == 'ppt' %}
+                            <div class="file-icon ppt-icon" style="background-color: #d24726;">PPT</div>
+                            {% else %}
+                            <div class="file-icon video-icon">VID</div>
+                            {% endif %}
+                        </div>
+                        <div class="ad-info">
+                            <span class="filename">{{ ad.filename }}</span>
+                            <span class="meta">{{ ad.file_type }}</span>
+                        </div>
+                        <div class="ad-actions">
+                            <button class="btn-icon delete-btn" onclick="deleteAd({{ ad.id }})">&times;</button>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="empty-state">No advertisements uploaded</div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- Settings -->
+            <section class="card settings-card">
+                <div class="card-header">
+                    <h2>Settings</h2>
+                    <button class="btn btn-primary" onclick="saveSettings()">Save Changes</button>
+                </div>
+
+                <form id="settingsForm">
+
+
+                    <div class="form-group">
+                        <label>Image Duration (seconds)</label>
+                        <input type="number" id="imageDuration" value="{{ settings.image_duration }}" min="3" max="300">
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+
+</html>
